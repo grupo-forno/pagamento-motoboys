@@ -125,6 +125,6 @@ test('conferente: vê todas as lojas, completa o cadastro (CNPJ) e envia a plani
   assert.ok((await (await get(ck, `/conferencia?d=${D}`)).text()).includes('20/11/2026 12:00 a 23/11/2026 05:00'), 'período até 05:00');
   assert.match(await post(ck, '/conferencia/reenviar', { d: D, para: 'outro@exemplo.com', volta: 'entregues' }), /reenviado para outro@exemplo.com/);
   assert.match(await post(ck, '/conferencia/reenviar', { d: D, para: 'ruim' }), /E-mail inválido/);
-  const eml = fs.readdirSync(path.join(DIR, 'emails')).map((f) => fs.readFileSync(path.join(DIR, 'emails', f), 'utf8')).find((t) => t.includes('Subject: [REENVIO]'));
+  const eml = fs.readdirSync(path.join(DIR, 'emails')).map((f) => fs.readFileSync(path.join(DIR, 'emails', f), 'utf8')).find((t) => t.includes(' [REENVIO]'));
   assert.ok(eml && eml.includes('outro@exemplo.com'), 'e-mail de reenvio');
 });

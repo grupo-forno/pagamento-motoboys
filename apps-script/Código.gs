@@ -2,7 +2,7 @@
  * App Entregadores → pasta MOTOBOYS do Google Drive.
  *
  * Grava a planilha da Conferência geral (uma por data de pagamento, todas as lojas juntas) e as dos fechamentos por loja.
- * O app aciona o script na hora (doPost, abaixo): ao clicar em "Enviar ao Drive" e no horário automático do dia do fechamento.
+ * O app aciona o script na hora (doPost, abaixo): logo depois de enviar o fechamento e ao clicar em "Enviar ao Drive".
  * Opcionalmente, um acionador (ex.: de hora em hora) pode rodar `sincronizar` como rede de segurança. A cada execução o script:
  *   1. pede ao app a lista de fechamentos pendentes;
  *   2. para cada um: se já existe na pasta um arquivo com o nome exato, só confirma; senão baixa o .xlsx,
@@ -22,8 +22,8 @@ var NOME_VALIDO = /^\d{2}-\d{2}-\d{4}-motoboys\d+\.xlsx$/;
 var TAMANHO_MINIMO = 1000; // um .xlsx válido nunca é menor que isso
 
 /**
- * Acionamento pelo app (App da Web): o app faz um POST com {"segredo": "..."} quando você clica em "Enviar ao Drive" e no horário
- * automático do dia do fechamento. O script então roda a sincronização na hora e responde com o resultado.
+ * Acionamento pelo app (App da Web): o app faz um POST com {"segredo": "..."} logo depois de enviar o fechamento e quando você
+ * clica em "Enviar ao Drive". O script então roda a sincronização na hora e responde com o resultado.
  * Implantar: Implantar > Nova implantação > App da Web > Executar como: Eu > Quem pode acessar: Qualquer pessoa (a proteção é o SEGREDO).
  */
 function doPost(e) {

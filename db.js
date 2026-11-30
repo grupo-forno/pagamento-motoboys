@@ -141,6 +141,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS conf_resumo (pagamento TEXT NOT NULL, loja_i
   arquivo TEXT, em TEXT NOT NULL DEFAULT (datetime('now','localtime')), por INTEGER, PRIMARY KEY (pagamento, loja_id));`);
 db.exec(`CREATE TABLE IF NOT EXISTS envios (id INTEGER PRIMARY KEY, pagamento TEXT NOT NULL UNIQUE, arquivo TEXT NOT NULL,
   total INTEGER NOT NULL, linhas INTEGER NOT NULL, para TEXT, drive_id TEXT, enviado_em TEXT NOT NULL DEFAULT (datetime('now','localtime')), enviado_por INTEGER);`);
+if (!temColuna('envios', 'corpo')) db.exec('ALTER TABLE envios ADD COLUMN corpo TEXT'); // texto do e-mail original (resumo por loja), reaproveitado no reenvio
 // Fila de planilhas (.xlsx) a gravar na pasta do Google Drive pelo Apps Script (ele busca; o app nunca fala com o Drive).
 // drive_id preenchido = gravado e confirmado. Uma linha por fechamento: reenvios do mesmo fechamento não duplicam.
 db.exec(`CREATE TABLE IF NOT EXISTS drive_fila (fechamento_id INTEGER PRIMARY KEY REFERENCES fechamentos ON DELETE CASCADE, arquivo TEXT NOT NULL,

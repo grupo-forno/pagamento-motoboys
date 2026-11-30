@@ -62,3 +62,44 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-cal-ex]'); if (!b) return;
   const campo = b.closest('form').querySelector('input[name=calendario]'); campo.value = b.dataset.calEx; campo.dispatchEvent(new Event('input', { bubbles: true })); campo.focus();
 });
+
+// Campo de e-mails em "chips": digite ou cole e aperte Enter, vírgula, ponto e vírgula ou espaço; o × remove.
+// O textarea original (name="email_para") continua sendo o valor enviado, em "a@x.com, b@y.com", e fica escondido.
+document.querySelectorAll('textarea[data-chips]').forEach((ta) => {
+  const RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let lista = [...new Set(ta.value.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  const box = document.createElement('div'), inp = document.createElement('input'), erro = document.createElement('p');
+  box.className = 'chips'; inp.className = 'chips-in'; inp.type = 'text'; inp.id = ta.id + '-chip'; inp.placeholder = ta.getAttribute('placeholder') || 'nome@empresa.com';
+  inp.autocomplete = 'off'; inp.setAttribute('inputmode', 'email'); inp.setAttribute('aria-describedby', ta.id + '-chip-erro');
+  erro.className = 'erro-campo'; erro.id = ta.id + '-chip-erro'; erro.setAttribute('role', 'alert'); erro.hidden = true;
+  document.querySelector('label[for="' + ta.id + '"]')?.setAttribute('for', inp.id);
+  const sync = () => { ta.value = lista.join(', '); ta.dispatchEvent(new Event('input', { bubbles: true })); };
+  const desenha = () => {
+    box.querySelectorAll('.chip').forEach((c) => c.remove());
+    lista.forEach((email) => {
+      const c = document.createElement('span'), x = document.createElement('button');
+      c.className = 'chip'; c.append(email); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remover ' + email);
+      x.addEventListener('click', () => { lista = lista.filter((e) => e !== email); sync(); desenha(); inp.focus(); });
+      c.append(x); box.insertBefore(c, inp);
+    });
+  };
+  const adiciona = (texto) => { // retorna true se não sobrou nada inválido
+    const ruins = [];
+    String(texto).split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean).forEach((e) => { if (RE.test(e)) { if (!lista.includes(e)) lista.push(e); } else ruins.push(e); });
+    inp.value = ruins.join(' ');
+    erro.hidden = !ruins.length; erro.textContent = ruins.length ? 'E-mail inválido: ' + ruins.join(', ') + '. Use o formato nome@empresa.com.' : '';
+    sync(); desenha(); return !ruins.length;
+  };
+  inp.addEventListener('keydown', (e) => {
+    if (['Enter', ',', ';', ' '].includes(e.key)) { if (inp.value.trim() || e.key === 'Enter') e.preventDefault(); if (inp.value.trim()) adiciona(inp.value); }
+    else if (e.key === 'Backspace' && !inp.value && lista.length) { lista.pop(); sync(); desenha(); }
+  });
+  inp.addEventListener('paste', (e) => { const t = (e.clipboardData || window.clipboardData)?.getData('text'); if (t) { e.preventDefault(); adiciona(inp.value + ' ' + t); } });
+  inp.addEventListener('blur', () => { if (inp.value.trim()) adiciona(inp.value); });
+  box.addEventListener('click', (e) => { if (e.target === box) inp.focus(); });
+  ta.form?.addEventListener('submit', (e) => { if (inp.value.trim() && !adiciona(inp.value)) { e.preventDefault(); inp.focus(); } }, true);
+  const mais = document.createElement('button');
+  mais.type = 'button'; mais.className = 'chips-add'; mais.textContent = '+'; mais.setAttribute('aria-label', 'Adicionar e-mail');
+  mais.addEventListener('click', () => { if (inp.value.trim()) adiciona(inp.value); inp.focus(); });
+  box.append(inp, mais); ta.hidden = true; ta.after(box, erro); desenha();
+});

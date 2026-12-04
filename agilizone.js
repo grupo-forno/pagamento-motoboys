@@ -78,7 +78,8 @@ function paraImportacao(orders, { tz = 'America/Fortaleza', de = '0000-01-01', a
   const excluidos = {}; // o que o pagamento deixa de fora, por status: { COMPLETED_SEM_ENTREGADOR|CANCELED|...: { n, valor (centavos) } }
   const exclui = (k, o) => { const x = (excluidos[k] ||= { n: 0, valor: 0 }); x.n++; x.valor += typeof o.deliverymanFee === 'number' ? Math.round(o.deliverymanFee * 100) : 0; };
   for (const o of orders) {
-    if (o.status !== 'COMPLETED') { naoFinalizados++; exclui(o.status, o); continue; }
+    // pending_payment aparece no relatório de pedidos do Agilizone com entregador e taxa: conta igual a finalizado.
+    if (!['COMPLETED', 'PENDING_PAYMENT'].includes(String(o.status).toUpperCase())) { naoFinalizados++; exclui(o.status, o); continue; }
     if (!o.deliveryman) { semEntregador++; exclui('FINALIZADO_SEM_ENTREGADOR', o); continue; }
     if (typeof o.deliverymanFee !== 'number') throw erro('O Agilizone não liberou a taxa do entregador para esta loja. Peça ao desenvolvedor do Agilizone para liberar o escopo DELIVERYMAN_FEES.');
     const dia = diaOperacional(local(o.createdAt));

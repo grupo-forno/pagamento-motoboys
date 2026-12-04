@@ -589,3 +589,10 @@ html.recolhido .side .brand .logo-h{height:36px}
 .pills form .btn{height:34px}
 .tab-conf td .fold{margin-top:6px;text-align:left}.tab-conf td form{margin:0}.tab-conf td .btn+.btn,.tab-conf td form+details{margin-top:6px}
 .tab-conf td textarea{min-height:60px;width:100%;min-width:220px}
+/* Tabelas: rolagem lateral com a 1ª coluna (entregador) fixa; clique na linha destaca para conferência */
+.tw{overflow-x:auto;max-width:100%}
+.tw table>*>tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:inset -1px 0 0 var(--bd)}
+.tw thead>tr>:first-child{background:var(--surface-2)}
+.tw tbody tr{cursor:pointer}
+.tw tbody tr.sel>*,.tw tbody tr.sel:hover>*{background:#fde7c8}
+.tw tbody tr.sel>:first-child{box-shadow:inset 4px 0 0 var(--pri),inset -1px 0 0 var(--bd)}

@@ -118,3 +118,8 @@ document.addEventListener('click', (e) => {
   });
   ajusta(); addEventListener('resize', ajusta); const st = document.getElementById('sel-total'); if (st) new MutationObserver(ajusta).observe(st, { childList: true, characterData: true, subtree: true }); // total selecionado muda ao marcar if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta);
 })();
+// Clique na linha de uma tabela destaca (de novo, tira). Cliques em links, botões e campos não contam.
+document.addEventListener('click', (e) => {
+  const tr = e.target.closest('.tw tbody tr');
+  if (tr && !e.target.closest('a,button,input,select,textarea,label,summary,details')) tr.classList.toggle('sel');
+});
